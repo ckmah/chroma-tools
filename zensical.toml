@@ -1,0 +1,17 @@
+[project]
+site_name = "chroma-tools"
+site_description = "3D STARmap-style spatial transcriptomics on SpatialData: I/O, preprocessing, tools, plots."
+site_author = "chroma-tools contributors"
+docs_dir = "documentation"
+site_dir = "site"
+
+nav = [
+  { Home = "index.md" },
+  { Quickstart = "quickstart.md" },
+  { "User Guide" = "user-guide/index.md" },
+  { API = "api.md" },
+]
+
+[project.theme]
+palette = { primary = "indigo", accent = "indigo" }
+features = ["navigation.tabs", "navigation.sections", "content.code.copy", "search.suggest"]

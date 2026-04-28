@@ -1,0 +1,16 @@
+benchmarks/scaling_results.json
+.pytest_cache/
+.ruff_cache/
+.venv/
+__pycache__/
+*.pyc
+
+# Build / output artifacts
+site/
+outputs/
+
+# Local / large data (keep private unless explicitly intended)
+data/
+
+# Notebook execution caches
+notebooks/__marimo__/cache/
