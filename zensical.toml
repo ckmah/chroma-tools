@@ -2,6 +2,7 @@
 site_name = "chroma-tools"
 site_description = "3D STARmap-style spatial transcriptomics on SpatialData: I/O, preprocessing, tools, plots."
 site_author = "chroma-tools contributors"
+site_url = "https://ckmah.github.io/chroma-tools/"
 docs_dir = "documentation"
 site_dir = "site"
 
