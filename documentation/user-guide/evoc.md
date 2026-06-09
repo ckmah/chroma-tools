@@ -31,5 +31,5 @@ EVoC results are stored on the voxel AnnData in:
 
 ## Developer notes
 
-The rest of the annotation stack assumes `uns["evoc_cluster_layers"]` exists and that each layer is a length-`n_obs` integer vector. Cell-type scoring (`score_celltypes` / `annotate`) computes GSEA per layer, then selects a layer by a margin-based heuristic (see `celltype-gsea` documentation).
+The rest of the annotation stack assumes `uns["evoc_cluster_layers"]` exists and that each layer is a length-`n_obs` integer vector. Cell-type scoring (`score_celltypes` / `annotate`) runs ULM per layer, then selects a layer by a margin-based heuristic (see `celltype-gsea` documentation).
 

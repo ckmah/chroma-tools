@@ -1,13 +1,13 @@
 {
   "version": "1",
   "metadata": {
-    "marimo_version": "0.23.3",
+    "marimo_version": "0.23.4",
     "script_metadata_hash": "c7f2da9accb297f253f0892f78ce3826"
   },
   "cells": [
     {
       "id": "Hbol",
-      "code_hash": "be3208a31d75a79262d374fb25f76ef6",
+      "code_hash": "eb4597556e19101576c2d1cc3fe6ec7b",
       "outputs": [
         {
           "type": "data",
@@ -20,7 +20,40 @@
     },
     {
       "id": "MJUe",
-      "code_hash": null,
+      "code_hash": "9f64cd7feb5f48ad68b6432ac6ec365b",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": [
+        {
+          "type": "stream",
+          "name": "stderr",
+          "text": "/Users/clarence/chroma/.venv/lib/python3.11/site-packages/spatialdata/models/models.py:245: FutureWarning: Supplying chunks as dimension-order tuples is deprecated. It will raise an error in the future. Instead use a dict with dimension names as keys.\n  data = data.chunk(chunks=chunks)\n/Users/clarence/chroma/.venv/lib/python3.11/site-packages/spatialdata/models/models.py:245: FutureWarning: Supplying chunks as dimension-order tuples is deprecated. It will raise an error in the future. Instead use a dict with dimension names as keys.\n  data = data.chunk(chunks=chunks)\n/Users/clarence/chroma/.venv/lib/python3.11/site-packages/legacy_api_wrap/__init__.py:88: FutureWarning: The dtype argument is deprecated and will be removed in late 2024.\n  return fn(*args_all, **kw)\n/Users/clarence/.local/share/uv/python/cpython-3.11.14-macos-aarch64-none/lib/python3.11/functools.py:909: ImplicitModificationWarning: Transforming to str index.\n  return dispatch(args[0].__class__)(*args, **kw)\n/Users/clarence/chroma/.venv/lib/python3.11/site-packages/spatialdata/models/models.py:245: FutureWarning: Supplying chunks as dimension-order tuples is deprecated. It will raise an error in the future. Instead use a dict with dimension names as keys.\n  data = data.chunk(chunks=chunks)\n/Users/clarence/chroma/.venv/lib/python3.11/site-packages/spatialdata/models/models.py:245: FutureWarning: Supplying chunks as dimension-order tuples is deprecated. It will raise an error in the future. Instead use a dict with dimension names as keys.\n  data = data.chunk(chunks=chunks)\n",
+          "mimetype": "text/plain"
+        }
+      ]
+    },
+    {
+      "id": "vblA",
+      "code_hash": "196657b60ba959d99784d3b5d30be54b",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"results\">Results</h2>\n<span class=\"paragraph\">Order: hierarchy and spatial maps, raster helpers, volume widgets, then persistence /\nper-voxel hallmark scatter.</span></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "bkHC",
+      "code_hash": "1915ea555aa11e9a39ce85ae8dd912a4",
       "outputs": [
         {
           "type": "data",
@@ -32,8 +65,21 @@
       "console": []
     },
     {
-      "id": "vblA",
-      "code_hash": "e776070a942351f04452bcd5b292d3b5",
+      "id": "lEQa",
+      "code_hash": "469ad8bb790d000cb032ecc59a9b95c4",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><span class=\"paragraph\">Patch-level tables removed; everything is voxel-level.</span></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "PKri",
+      "code_hash": "78647ef6535c2ab8e4b76db19efa2ab4",
       "outputs": [
         {
           "type": "data",
@@ -42,6 +88,63 @@
           }
         }
       ],
+      "console": []
+    },
+    {
+      "id": "Xref",
+      "code_hash": "1f7bb45e26dc1d6dd6b43de3262e105e",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h3 id=\"3d-volume-viewers-vizarr\">3D volume viewers (Vizarr)</h3>\n<span class=\"paragraph\">Each call below returns an interactive widget.</span></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "SFPL",
+      "code_hash": "f8b638a7343d90423902460c34686379",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "BYtC",
+      "code_hash": "162c47cb0af7a78b4e4b9c6e19f14d95",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/html": "<marimo-ui-element object-id='BYtC-0' random-id='43ab8f21-09c6-fb25-014c-650431c3ea90'><marimo-dropdown data-initial-value='[&quot;HALLMARK_ALLOGRAFT_REJECTION&quot;]' data-label='&quot;&lt;span class=&#92;&quot;markdown prose dark:prose-invert contents&#92;&quot;&gt;&lt;span class=&#92;&quot;paragraph&#92;&quot;&gt;Hallmark pathway (Vizarr)&lt;/span&gt;&lt;/span&gt;&quot;' data-options='[&quot;HALLMARK_ALLOGRAFT_REJECTION&quot;,&quot;HALLMARK_APICAL_JUNCTION&quot;,&quot;HALLMARK_APOPTOSIS&quot;,&quot;HALLMARK_COAGULATION&quot;,&quot;HALLMARK_COMPLEMENT&quot;,&quot;HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION&quot;,&quot;HALLMARK_ESTROGEN_RESPONSE_EARLY&quot;,&quot;HALLMARK_ESTROGEN_RESPONSE_LATE&quot;,&quot;HALLMARK_G2M_CHECKPOINT&quot;,&quot;HALLMARK_IL2_STAT5_SIGNALING&quot;,&quot;HALLMARK_IL6_JAK_STAT3_SIGNALING&quot;,&quot;HALLMARK_INFLAMMATORY_RESPONSE&quot;,&quot;HALLMARK_INTERFERON_GAMMA_RESPONSE&quot;,&quot;HALLMARK_KRAS_SIGNALING_UP&quot;,&quot;HALLMARK_MYOGENESIS&quot;,&quot;HALLMARK_P53_PATHWAY&quot;,&quot;HALLMARK_TNFA_SIGNALING_VIA_NFKB&quot;,&quot;HALLMARK_UV_RESPONSE_DN&quot;]' data-allow-select-none='false' data-searchable='false' data-full-width='false'></marimo-dropdown></marimo-ui-element>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "Vlos",
+      "code_hash": "2e17ae3b622618f8f6522049dd882852",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "Kclp",
+      "code_hash": "fa2d0035268ec0ba11fda4d0c10bbd9a",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/html": "<marimo-ui-element object-id='Kclp-0' random-id='165d9b6e-330f-58b3-73fe-0ae7deb9f81d'><marimo-dropdown data-initial-value='[&quot;HALLMARK_ALLOGRAFT_REJECTION&quot;]' data-label='&quot;&lt;span class=&#92;&quot;markdown prose dark:prose-invert contents&#92;&quot;&gt;&lt;span class=&#92;&quot;paragraph&#92;&quot;&gt;Hallmark gradient pathway (Vizarr)&lt;/span&gt;&lt;/span&gt;&quot;' data-options='[&quot;HALLMARK_ALLOGRAFT_REJECTION&quot;,&quot;HALLMARK_APICAL_JUNCTION&quot;,&quot;HALLMARK_APOPTOSIS&quot;,&quot;HALLMARK_COAGULATION&quot;,&quot;HALLMARK_COMPLEMENT&quot;,&quot;HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION&quot;,&quot;HALLMARK_ESTROGEN_RESPONSE_EARLY&quot;,&quot;HALLMARK_ESTROGEN_RESPONSE_LATE&quot;,&quot;HALLMARK_G2M_CHECKPOINT&quot;,&quot;HALLMARK_IL2_STAT5_SIGNALING&quot;,&quot;HALLMARK_IL6_JAK_STAT3_SIGNALING&quot;,&quot;HALLMARK_INFLAMMATORY_RESPONSE&quot;,&quot;HALLMARK_INTERFERON_GAMMA_RESPONSE&quot;,&quot;HALLMARK_KRAS_SIGNALING_UP&quot;,&quot;HALLMARK_MYOGENESIS&quot;,&quot;HALLMARK_P53_PATHWAY&quot;,&quot;HALLMARK_TNFA_SIGNALING_VIA_NFKB&quot;,&quot;HALLMARK_UV_RESPONSE_DN&quot;]' data-allow-select-none='false' data-searchable='false' data-full-width='false'></marimo-dropdown></marimo-ui-element>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "RGSE",
+      "code_hash": "949c70b738fae5d62cc8631e332edc7a",
+      "outputs": [],
       "console": []
     }
   ]

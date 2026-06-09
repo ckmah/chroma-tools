@@ -26,12 +26,10 @@ def _run_pipeline_preset(preset: str) -> None:
     syn_kw, pipe = benchmark_synthetic_and_pipeline_kwargs(preset)
     df = make_synthetic_starmap(**syn_kw)
     s = ch.io.from_molecules_dataframe(df, feature_key="gene")
-    s = ch.pp.voxelize(s, voxel_size=pipe["voxel_size"])
-    s = ch.tl.foreground(s, percentile=pipe["foreground_percentile"])
-    s = ch.tl.pca(
-        s, n_components=pipe["pca_n_components"], log1p=True, l2_normalize=True
-    )
-    s = ch.tl.cluster_embed(
+    ch.pp.voxelize(s, voxel_size=pipe["voxel_size"])
+    ch.tl.foreground(s, percentile=pipe["foreground_percentile"])
+    ch.tl.pca(s, n_components=pipe["pca_n_components"], log1p=True, l2_normalize=True)
+    ch.tl.evoc(
         s,
         base_min_cluster_size=pipe["cluster_base_min"],
         n_neighbors=pipe["cluster_n_neighbors"],

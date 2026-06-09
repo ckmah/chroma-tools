@@ -8,7 +8,6 @@ from spatialdata.models import Image3DModel
 
 from chroma_tools import _constants as Ck
 from chroma_tools._chunks import CHUNK_TARGET_MB, spatial_chunks
-from chroma_tools._copy import maybe_copy_sdata
 from chroma_tools._sdata_attrs import merge_chroma
 
 try:
@@ -49,10 +48,10 @@ def _bin_molecules(
 def voxelize(
     sdata: SpatialData,
     *,
-    voxel_size: tuple[float, float, float] = (2.0, 5.0, 5.0),
+    voxel_size: tuple[float, float, float] = (20, 20, 20),
     chunk_mb: float = CHUNK_TARGET_MB,
-    copy: bool = False,
-) -> SpatialData:
+    key_points: str = Ck.T_POINTS,
+) -> None:
     """Bin transcript coordinates from points into a per-gene 3D count volume.
 
     Reads ``sdata.points[...]`` (columns ``x``, ``y``, ``z``, ``gene`` in microns),
@@ -74,21 +73,15 @@ def voxelize(
         always 1; spatial chunk dimensions are computed to fill *chunk_mb* MB
         per chunk, distributing budget equally across z, y, x.  Defaults to
         ``chroma_tools._chunks.CHUNK_TARGET_MB`` (10 MB).
-    copy
-        If true, copy ``sdata`` before writing.
-
-    Returns
-    -------
-    spatialdata.SpatialData
-        Same object (or a copy) with ``images['counts']`` and chroma metadata.
+    key_points
+        Which ``points[...]`` key to read (default ``\"transcripts\"``).
 
     Raises
     ------
     ValueError
         If there are no transcript rows.
     """
-    s = maybe_copy_sdata(sdata, copy=copy)
-    ddf = s.points[Ck.T_POINTS]  # type: ignore[assignment]
+    ddf = sdata.points[key_points]  # type: ignore[assignment]
     p = ddf[["x", "y", "z", "gene"]].compute()  # type: ignore[union-attr]
     if len(p) == 0:
         raise ValueError("No transcript rows to voxelize.")
@@ -98,6 +91,5 @@ def voxelize(
     img_ = Image3DModel.parse(  # type: ignore[call-arg]
         dask_vol, dims=("c", "z", "y", "x"), c_coords=gene_list, chunks=ch
     )
-    s.images[Ck.E_COUNTS] = img_  # type: ignore[assignment] / validated by model
-    merge_chroma(s, **{**meta, "n_genes": len(gene_list)})
-    return s
+    sdata.images[Ck.E_COUNTS] = img_  # type: ignore[assignment] / validated by model
+    merge_chroma(sdata, **{**meta, "n_genes": len(gene_list)})

@@ -11,7 +11,7 @@ license = { text = "MIT" }
 requires-python = ">=3.11"
 dependencies = [
     "spatialdata>=0.2",
-    "dask[array]>=2024.1",
+    "dask[array,diagnostics]>=2024.1",
     "dask-image>=2024.1",
     "xarray>=2024.1",
     "anndata>=0.10",
@@ -26,12 +26,20 @@ dependencies = [
     "numpy>=1.24",
     "pandas>=2.0",
     "scipy>=1.10",
-    "zarr>=2.16",
+    "numcodecs>=0.15,<0.17",
     "setuptools>=70,<82",
     "marimo>=0.23.2",
     "mcp>=1.27.0",
     "watchdog>=6.0.0",
     "wigglystuff>=0.3.5",
+    "anywidget>=0.9",
+    "jinja2>=3.1.6",
+    # Pinning ome-zarr==0.13.0 avoids the problem in my setup.
+    "ome-zarr==0.13.0",
+    "ipyniivue>=2.4.4",
+    "napari[all]>=0.6.6",
+    "gpytorch>=1.11",
+    "statsmodels>=0.14",
 ]
 
 [project.optional-dependencies]

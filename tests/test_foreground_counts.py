@@ -12,9 +12,9 @@ def test_foreground_uses_counts_without_kde():
         n_molecules=5000, n_genes=10, n_cells=3, volume=(4, 16, 16), seed=1
     )
     s = ch.io.from_molecules_dataframe(df, feature_key="gene")
-    s = ch.pp.voxelize(s, voxel_size=(1.0, 1.0, 1.0))
+    ch.pp.voxelize(s, voxel_size=(1.0, 1.0, 1.0))
     assert Ck.E_KDE not in s.images
-    s = ch.tl.foreground(s, percentile=10, log1p_features=False)
+    ch.tl.foreground(s, percentile=10, log1p_features=False)
     assert Ck.T_VOXELS in s.tables
     ad = s.tables[Ck.T_VOXELS]
     assert ad.X.shape[0] > 0

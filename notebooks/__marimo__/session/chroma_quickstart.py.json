@@ -1,0 +1,160 @@
+{
+  "version": "1",
+  "metadata": {
+    "marimo_version": "0.23.4",
+    "script_metadata_hash": "c7f2da9accb297f253f0892f78ce3826"
+  },
+  "cells": [
+    {
+      "id": "Hbol",
+      "code_hash": "7d466e60076bdabe605856b37b1bd102",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": [
+        {
+          "type": "stream",
+          "name": "stderr",
+          "text": "/Users/clarence/chroma/.venv/lib/python3.11/site-packages/xarray_schema/__init__.py:1: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.\n  from pkg_resources import DistributionNotFound, get_distribution\n",
+          "mimetype": "text/plain"
+        }
+      ]
+    },
+    {
+      "id": "MJUe",
+      "code_hash": "f4ae2e55d8e1dcf07ef210656e639aaa",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h1 id=\"quickstart\">quickstart</h1>\n<span class=\"paragraph\"><strong>chroma-tools</strong> \u2014 3D spatial transcriptomics (STARmap-style) on <strong>SpatialData</strong>. This notebook\nuses <strong>synthetic</strong> molecules: <strong>Part A</strong> runs voxelize through EVoC stepwise; <strong>Part B</strong> calls\n<code>annotate(..., skip_network_msigdb=True)</code>.</span>\n<span class=\"paragraph\"><strong>Setup:</strong> <code>uv sync</code>, then <code>uv run marimo edit notebooks/quickstart.py</code>. Real data:\n<code>ch.io.read_starmap</code> / <code>read_starmap_zarr</code>.</span>\n<span class=\"paragraph\"><strong>Blank text?</strong> Command palette \u2192 <strong>Run all cells</strong>. Close <code>marimo edit</code> before external saves, or\nuse <code>marimo edit --watch</code>.</span></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "vblA",
+      "code_hash": "a4e62b38daffa3f987d65d69b6268e7e",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"part-a-step-by-step\">Part A \u2014 step by step</h2>\n<span class=\"paragraph\">Voxelize, foreground, PCA, <code>cluster_embed</code> (EVoC).</span></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "bkHC",
+      "code_hash": "8e7bffcac8fbfc2d30a4bfcb708157ad",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "lEQa",
+      "code_hash": "734e70a8578c87f5fe42fd58adf8a8f5",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h3 id=\"voxelize-and-foreground\">Voxelize and foreground</h3>\n<span class=\"paragraph\"><code>pp.voxelize</code> builds <code>images[\"counts\"]</code>. <code>tl.foreground</code> masks tissue into <code>tables[\"voxels\"]</code>.</span></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "PKri",
+      "code_hash": "e1023451f34764d3804a9c717049f41e",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": [
+        {
+          "type": "stream",
+          "name": "stderr",
+          "text": "/Users/clarence/chroma/.venv/lib/python3.11/site-packages/spatialdata/models/models.py:245: FutureWarning: Supplying chunks as dimension-order tuples is deprecated. It will raise an error in the future. Instead use a dict with dimension names as keys.\n  data = data.chunk(chunks=chunks)\n/Users/clarence/chroma/.venv/lib/python3.11/site-packages/spatialdata/models/models.py:245: FutureWarning: Supplying chunks as dimension-order tuples is deprecated. It will raise an error in the future. Instead use a dict with dimension names as keys.\n  data = data.chunk(chunks=chunks)\n/Users/clarence/chroma/.venv/lib/python3.11/site-packages/legacy_api_wrap/__init__.py:88: FutureWarning: The dtype argument is deprecated and will be removed in late 2024.\n  return fn(*args_all, **kw)\n/Users/clarence/.local/share/uv/python/cpython-3.11.14-macos-aarch64-none/lib/python3.11/functools.py:909: ImplicitModificationWarning: Transforming to str index.\n  return dispatch(args[0].__class__)(*args, **kw)\n/Users/clarence/chroma/.venv/lib/python3.11/site-packages/spatialdata/models/models.py:245: FutureWarning: Supplying chunks as dimension-order tuples is deprecated. It will raise an error in the future. Instead use a dict with dimension names as keys.\n  data = data.chunk(chunks=chunks)\n",
+          "mimetype": "text/plain"
+        }
+      ]
+    },
+    {
+      "id": "Xref",
+      "code_hash": "2e1556dc604d4369724421697f2baa6b",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "SFPL",
+      "code_hash": "3b8d7ea0bde5c26932c8f295be6db151",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"part-b-annotate-msigdb-skipped\">Part B \u2014 <code>annotate</code> (MSigDB skipped)</h2>\n<span class=\"paragraph\"><code>ch.tl.annotate</code> chains enrichment and patches. <code>skip_network_msigdb=True</code> is for offline/demo.</span></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "BYtC",
+      "code_hash": "bfe1aec2361b3c2cde9b3479f50d94cb",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/html": "<div style='display: flex;flex: 1;flex-direction: column;justify-content: flex-start;align-items: normal;flex-wrap: nowrap;gap: 0.5rem'><marimo-progress data-title='&quot;annotate&quot;' data-subtitle='&quot;done&quot;' data-total='7' data-progress='7' data-eta='0.0'></marimo-progress></div>"
+          }
+        }
+      ],
+      "console": [
+        {
+          "type": "stream",
+          "name": "stderr",
+          "text": "/Users/clarence/chroma/.venv/lib/python3.11/site-packages/spatialdata/models/models.py:245: FutureWarning: Supplying chunks as dimension-order tuples is deprecated. It will raise an error in the future. Instead use a dict with dimension names as keys.\n  data = data.chunk(chunks=chunks)\n/Users/clarence/chroma/.venv/lib/python3.11/site-packages/spatialdata/models/models.py:245: FutureWarning: Supplying chunks as dimension-order tuples is deprecated. It will raise an error in the future. Instead use a dict with dimension names as keys.\n  data = data.chunk(chunks=chunks)\n/Users/clarence/chroma/.venv/lib/python3.11/site-packages/legacy_api_wrap/__init__.py:88: FutureWarning: The dtype argument is deprecated and will be removed in late 2024.\n  return fn(*args_all, **kw)\n/Users/clarence/.local/share/uv/python/cpython-3.11.14-macos-aarch64-none/lib/python3.11/functools.py:909: ImplicitModificationWarning: Transforming to str index.\n  return dispatch(args[0].__class__)(*args, **kw)\n/Users/clarence/chroma/.venv/lib/python3.11/site-packages/spatialdata/models/models.py:245: FutureWarning: Supplying chunks as dimension-order tuples is deprecated. It will raise an error in the future. Instead use a dict with dimension names as keys.\n  data = data.chunk(chunks=chunks)\n/Users/clarence/chroma/.venv/lib/python3.11/site-packages/spatialdata/models/models.py:245: FutureWarning: Supplying chunks as dimension-order tuples is deprecated. It will raise an error in the future. Instead use a dict with dimension names as keys.\n  data = data.chunk(chunks=chunks)\n/Users/clarence/chroma/.venv/lib/python3.11/site-packages/legacy_api_wrap/__init__.py:88: FutureWarning: The dtype argument is deprecated and will be removed in late 2024.\n  return fn(*args_all, **kw)\n/Users/clarence/.local/share/uv/python/cpython-3.11.14-macos-aarch64-none/lib/python3.11/functools.py:909: ImplicitModificationWarning: Transforming to str index.\n  return dispatch(args[0].__class__)(*args, **kw)\n/Users/clarence/chroma/.venv/lib/python3.11/site-packages/legacy_api_wrap/__init__.py:88: FutureWarning: The dtype argument is deprecated and will be removed in late 2024.\n  return fn(*args_all, **kw)\n/Users/clarence/.local/share/uv/python/cpython-3.11.14-macos-aarch64-none/lib/python3.11/functools.py:909: ImplicitModificationWarning: Transforming to str index.\n  return dispatch(args[0].__class__)(*args, **kw)\n",
+          "mimetype": "text/plain"
+        }
+      ]
+    },
+    {
+      "id": "RGSE",
+      "code_hash": "784496df05b1028225ccab527af18d59",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    }
+  ]
+}

@@ -21,10 +21,6 @@ _CELLTYPE_GMT: dict[str, str] = {
     "human": "c8.all.v2026.1.Hs.symbols.gmt",
     "mouse": "m8.all.v2026.1.Mm.symbols.gmt",
 }
-_HALLMARK_GMT: dict[str, str] = {
-    "human": "h.all.v2026.1.Hs.symbols.gmt",
-    "mouse": "mh.all.v2026.1.Mm.symbols.gmt",
-}
 
 # Longer phrases first for substring matching in MSigDB C8/M8 set names.
 _TISSUE_SUBSTRINGS: tuple[str, ...] = (
@@ -94,8 +90,8 @@ def filter_celltype_net_by_tissue(
     ].copy()
     if sub.empty:
         raise ValueError(
-            f"No MSigDB cell-type sets left after tissue filter {tissue_type!r} "
-            f"for organism={organism!r}. Call list_celltype_tissue_types() to see available tissues."
+            f"No MSigDB cell-type sets left after tissue filter {tissue_type!r} for "
+            f"organism={organism!r}. Call list_celltype_tissue_types() for options."
         )
     return sub.drop_duplicates(subset=["source", "target"]).reset_index(drop=True)
 
@@ -164,16 +160,15 @@ def cluster_mean_expression(
     return pd.DataFrame(out, index=pd.Index(ids, name="cluster"), columns=cols)
 
 
-def gsea_cluster_pseudobulk(
+def ulm_cluster_pseudobulk(
     adata: ad.AnnData,
     cluster_labels: NDArray[np.integer],
     net: pd.DataFrame,
     *,
     tmin: int = 5,
-    seed: int | None = 0,
     verbose: bool = False,
 ) -> pd.DataFrame:
-    """GSEA on cluster pseudo-bulk; returns score matrix (clusters x gene sets)."""
+    """Decoupler ULM on cluster pseudo-bulk; returns score matrix (clusters x gene sets)."""
     mean_df = cluster_mean_expression(adata.X, cluster_labels, adata.var_names, drop_noise=True)
     obs = pd.DataFrame(index=mean_df.index.astype(str))
     pbs = ad.AnnData(
@@ -181,36 +176,33 @@ def gsea_cluster_pseudobulk(
         obs=obs,
         var=pd.DataFrame(index=mean_df.columns),
     )
-    dc.mt.gsea(pbs, net, tmin=tmin, seed=seed, verbose=verbose)
-    return pbs.obsm["score_gsea"].copy()
+    dc.mt.ulm(pbs, net, tmin=tmin, verbose=verbose)
+    return pbs.obsm["score_ulm"].copy()
 
 
-def gsea_layers(
+def ulm_layers(
     adata: ad.AnnData,
     cluster_layers: list[NDArray[np.integer]],
     net: pd.DataFrame,
     *,
     tmin: int = 5,
-    seed: int | None = 0,
     verbose: bool = False,
 ) -> list[pd.DataFrame]:
-    """Run :func:`gsea_cluster_pseudobulk` for each EVoC layer."""
+    """Run :func:`ulm_cluster_pseudobulk` for each EVoC layer."""
     return [
-        gsea_cluster_pseudobulk(
-            adata, np.asarray(layer), net, tmin=tmin, seed=seed, verbose=verbose
-        )
+        ulm_cluster_pseudobulk(adata, np.asarray(layer), net, tmin=tmin, verbose=verbose)
         for layer in cluster_layers
     ]
 
 
 def best_evoc_layer_by_margin(
-    gsea_per_layer: list[pd.DataFrame],
+    scores_per_layer: list[pd.DataFrame],
     *,
     tau: float = 0.25,
 ) -> tuple[int, dict]:
     """Pick EVoC layer index maximizing mean top-vs-second gene-set margin per cluster."""
     layer_scores: list[float] = []
-    for scores in gsea_per_layer:
+    for scores in scores_per_layer:
         arr = np.asarray(scores.values, dtype=np.float64)
         if arr.size == 0:
             layer_scores.append(0.0)
@@ -228,7 +220,7 @@ def best_evoc_layer_by_margin(
     return best, {"layer_scores": layer_scores, "tau": tau}
 
 
-def cluster_to_celltype_from_gsea(
+def cluster_to_celltype_from_scores(
     scores: pd.DataFrame,
     *,
     min_score: float = 0.0,
@@ -249,6 +241,48 @@ def cluster_to_celltype_from_gsea(
     return out
 
 
+def add_progeny_ulm(
+    adata: ad.AnnData,
+    *,
+    organism: Organism,
+    tmin: int = 5,
+    verbose: bool = False,
+) -> None:
+    """Run decoupler ULM on PROGENy and write voxel-level pathway scores.
+
+    Uses ``decoupler.op.progeny()`` to fetch the PROGENy prior weight matrix,
+    then runs ``dc.mt.ulm()`` on the voxel expression matrix directly (not
+    cluster pseudo-bulk), writing per-voxel scores.
+
+    Writes:
+    - ``adata.obsm['score_ulm_progeny']``: ``(n_voxels, n_pathways)`` float32
+    - ``adata.uns['progeny_pathway_names']``: list[str] of pathway names
+
+    Parameters
+    ----------
+    organism
+        ``"human"`` or ``"mouse"``.
+    tmin
+        Minimum number of targets for a pathway to be retained.
+    """
+    import decoupler as dc
+    import pandas as pd
+
+    net = dc.op.progeny(organism=organism, top=500)
+    dc.mt.ulm(adata, net, tmin=tmin, verbose=verbose)
+
+    score_df = adata.obsm["score_ulm"]
+    if isinstance(score_df, pd.DataFrame):
+        scores = score_df.values.astype(np.float32)
+        pathway_names = list(score_df.columns)
+    else:
+        scores = np.asarray(score_df, dtype=np.float32)
+        pathway_names = [f"pw{i}" for i in range(scores.shape[1])]
+
+    adata.obsm["score_ulm_progeny"] = scores
+    adata.uns["progeny_pathway_names"] = pathway_names
+
+
 def assign_voxel_celltypes(
     adata: ad.AnnData,
     layer_labels: NDArray[np.integer],
@@ -256,8 +290,8 @@ def assign_voxel_celltypes(
     *,
     min_score: float = 0.0,
 ) -> None:
-    """Write ``obs['celltype_pred']`` using ``layer_labels`` (per voxel) and GSEA-derived map."""
-    cmap = cluster_to_celltype_from_gsea(scores, min_score=min_score)
+    """Write ``obs['celltype_pred']`` using ``layer_labels`` (per voxel) and enrichment scores."""
+    cmap = cluster_to_celltype_from_scores(scores, min_score=min_score)
     lab = np.asarray(layer_labels, dtype=np.int64)
     pred = []
     for i in range(len(lab)):
@@ -269,25 +303,3 @@ def assign_voxel_celltypes(
     adata.obs["celltype_pred"] = pd.Categorical(pred)
 
 
-def load_hallmark_net(organism: Organism) -> pd.DataFrame:
-    """Load vendored MSigDB hallmark (H/mH) GMT as a ``source``/``target`` table."""
-    path = _DATA_DIR / _HALLMARK_GMT[organism]
-    return _parse_gmt_text(path.read_text(encoding="utf-8"))
-
-
-def add_hallmark_gsea(
-    adata: ad.AnnData,
-    organism: Organism,
-    *,
-    net: pd.DataFrame | None = None,
-    tmin: int = 5,
-    seed: int | None = 0,
-    verbose: bool = False,
-) -> None:
-    """Run ``dc.mt.gsea`` with hallmark sets; stores ``obsm['score_gsea_hallmark']``."""
-    hm = net if net is not None else load_hallmark_net(organism)
-    ad = adata.copy()
-    dc.mt.gsea(ad, hm, tmin=tmin, seed=seed, verbose=verbose)
-    adata.obsm["score_gsea_hallmark"] = ad.obsm["score_gsea"].copy()
-    if "padj_gsea" in ad.obsm:
-        adata.obsm["padj_gsea_hallmark"] = ad.obsm["padj_gsea"].copy()

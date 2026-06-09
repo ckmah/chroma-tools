@@ -12,10 +12,10 @@ def test_cluster_embed_stores_evoc_cluster_layers_in_uns():
         n_molecules=8000, n_genes=12, n_cells=5, volume=(5, 20, 20), seed=2
     )
     s = ch.io.from_molecules_dataframe(df, feature_key="gene")
-    s = ch.pp.voxelize(s, voxel_size=(1.0, 1.0, 1.0))
-    s = ch.tl.foreground(s, percentile=5)
-    s = ch.tl.pca(s, n_components=8, log1p=True, l2_normalize=True)
-    s = ch.tl.cluster_embed(s, base_min_cluster_size=10, n_neighbors=10, random_state=0)
+    ch.pp.voxelize(s, voxel_size=(1.0, 1.0, 1.0))
+    ch.tl.foreground(s, percentile=5)
+    ch.tl.pca(s, n_components=8, log1p=True, l2_normalize=True)
+    ch.tl.evoc(s, base_min_cluster_size=10, n_neighbors=10, random_state=0)
     ad = s.tables[Ck.T_VOXELS]
     assert "evoc_cluster_layers" in ad.uns
     layers = ad.uns["evoc_cluster_layers"]
