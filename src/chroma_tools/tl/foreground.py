@@ -19,8 +19,8 @@ def foreground(
     percentile: float = 25.0,
     key_counts: str = Ck.E_COUNTS,
     log1p_features: bool = True,
-    copy: bool = False,
-) -> SpatialData:
+    key_table: str = Ck.T_VOXELS,
+) -> None:
     """Binarize tissue from total per-voxel counts, then build voxels :class:`anndata.AnnData`.
 
     Sums ``images[key_counts]`` over genes to get a total-count 3D volume, takes a percentile
@@ -40,12 +40,8 @@ def foreground(
         Image key for the gene x Z x Y x volume (default ``"counts"``).
     log1p_features
         If true, apply ``log1p`` to each voxel's count vector before storing in ``adata.X``.
-    copy
-        If true, copy ``sdata`` first.
-
-    Returns
-    -------
-    spatialdata.SpatialData
+    key_table
+        Table key to write (default ``\"voxels\"``).
 
     Raises
     ------
@@ -54,16 +50,15 @@ def foreground(
     ValueError
         If all voxels are zero or the mask is empty.
     """
-    s = maybe_copy_sdata(sdata, copy=copy)
-    if key_counts not in s.images:
+    if key_counts not in sdata.images:
         raise KeyError(f"Missing images['{key_counts}']; run pp.voxelize first.")
-    u = chroma_section(s)
+    u = chroma_section(sdata)
     if "voxel_size_zyx_um" not in u or "index_origin_zyx" not in u:
         raise KeyError("Missing chroma uns metadata from pp.voxelize.")
     vz, vy, vx = u["voxel_size_zyx_um"]  # type: ignore[misc]
     oz, oy, ox = u["index_origin_zyx"]  # type: ignore[misc]
 
-    img = s.images[key_counts]
+    img = sdata.images[key_counts]
     d = img.data
     total: da.Array = d.sum(axis=0)
     t = total.compute()
@@ -83,7 +78,7 @@ def foreground(
     r = inst.reshape((nz, ny, nx), order="C")
     d_r = from_array(r, chunks=mask.shape)
     lab = Labels3DModel.parse(d_r, dims=("z", "y", "x"), chunks=mask.shape)  # type: ignore[call-arg]
-    s.labels[Ck.E_FOREGROUND] = lab  # type: ignore[assignment]
+    sdata.labels[Ck.E_FOREGROUND] = lab  # type: ignore[assignment]
 
     zz, yy, xx = np.where(mask)
     g = int(d.shape[0])
@@ -115,9 +110,9 @@ def foreground(
         region_key="region",
         instance_key="instance_id",
     )
-    s.tables[Ck.T_VOXELS] = adata
+    sdata.tables[key_table] = adata
     merge_chroma(
-        s,
+        sdata,
         **{
             **u,
             "foreground_percentile": float(percentile),
@@ -126,4 +121,3 @@ def foreground(
             "grid_shape_zyx": (nz, ny, nx),
         },
     )
-    return s

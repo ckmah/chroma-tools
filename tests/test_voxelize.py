@@ -17,7 +17,7 @@ def test_voxelize_sum_matches_molecules():
         }
     )
     s0 = ch.io.from_molecules_dataframe(df)
-    s0 = ch.pp.voxelize(s0, voxel_size=(1.0, 1.0, 1.0))
+    ch.pp.voxelize(s0, voxel_size=(1.0, 1.0, 1.0))
     vol = s0.images[Ck.E_COUNTS].data.compute()
     assert vol.shape[0] == 2
     assert int(vol.sum()) == 5

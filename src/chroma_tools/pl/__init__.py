@@ -1,14 +1,21 @@
-from chroma_tools.pl.clusters import clusters
-from chroma_tools.pl.evoc import evoc, evoc_layer_maxproj
-from chroma_tools.pl.projections import projection
-from chroma_tools.pl.slices import slice_ as imslice
-from chroma_tools.pl.viewer import view
+from chroma_tools.pl.volume_view import (
+    celltypes,
+    comp_grad,
+    evoc,
+    gradient_quiver,
+    gradient_significance,
+    pca,
+    progeny_grad,
+    view,
+)
 
 __all__ = [
-    "projection",
-    "imslice",
-    "clusters",
-    "evoc",
-    "evoc_layer_maxproj",
     "view",
+    "pca",
+    "evoc",
+    "celltypes",
+    "comp_grad",
+    "progeny_grad",
+    "gradient_quiver",
+    "gradient_significance",
 ]

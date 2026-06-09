@@ -29,7 +29,7 @@ import chroma_tools as ch
 | `foreground` | Total-count threshold, `labels["foreground"]`, and `tables["voxels"]` with counts or log1p features. |
 | `pca` | PCA on voxel matrix; stores `obsm["X_pca"]`. |
 | `cluster_embed` | EVoC clustering / embedding; cluster layers in `uns["evoc_cluster_layers"]`. |
-| `annotate` | Full pipeline: voxelize (optional), foreground, PCA, EVoC, MSigDB/decoupler GSEA (optional), patches, shift metrics. |
+| `annotate` | Full pipeline: voxelize (optional), foreground, PCA, EVoC, MSigDB/decoupler ULM (optional), patches, shift metrics. |
 
 For narrative explanations of these algorithms (end-user + developer notes), see the [User Guide](user-guide/index.md).
 
@@ -37,7 +37,7 @@ For narrative explanations of these algorithms (end-user + developer notes), see
 
 These are not re-exported on `ch.tl` but are stable enough for custom workflows:
 
-- `chroma_tools.tl.signature` — MSigDB nets, per-layer GSEA, hallmark enrichment, cell-type assignment helpers.
+- `chroma_tools.tl.signature` — MSigDB nets, per-layer ULM, hallmark enrichment, cell-type assignment helpers.
 - `chroma_tools.tl.patches` — Patch grid indices, composition from observations, mean `obsm` over patches.
 - `chroma_tools.tl.spatial_shift` — Patch adjacency and shift scores for composition and pathways.
 
@@ -47,10 +47,10 @@ These are not re-exported on `ch.tl` but are stable enough for custom workflows:
 | -------- | ----------- |
 | `projection` | 2D projection (max/sum/mean) of a 3D image or labels volume. |
 | `imslice` | Axis-aligned slice view of a 3D image or labels volume. |
-| `clusters` | Quick 2D projection view of the 3D cluster label volume. |
 | `evoc` | Interactive treemap view of `uns["evoc_cluster_layers"]`. |
 | `evoc_layer_maxproj` | Max-projection of a chosen EVoC layer onto the 3D grid. |
-| `view` | Napari viewer for images and labels (optional extra). |
+| `view` | Vizarr (WebGL) viewer: stacks clusters, cell-type labels, hallmarks, patch composition/shift, pathway-shift volumes in one widget. |
+| `napari_view` | Napari window for raw `images` / `labels` (optional `napari` extra). |
 
 ## `chroma_tools.datasets`
 

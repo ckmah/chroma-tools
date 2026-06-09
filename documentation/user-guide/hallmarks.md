@@ -1,6 +1,6 @@
 # Hallmark scoring: MSigDB H
 
-Hallmark scoring adds a compact set of pathway-level features to each voxel, based on MSigDB hallmark gene sets and decoupler GSEA.
+Hallmark scoring adds a compact set of pathway-level features to each voxel, based on MSigDB hallmark gene sets and decoupler ULM (univariate linear model).
 
 ## What it does (conceptual)
 
@@ -32,5 +32,5 @@ On the voxel AnnData (`sdata.tables["voxels"]`):
 
 ## Developer notes
 
-Implementation uses a vendored hallmark GMT parsed into a `source`/`target` net and passed through `decoupler.mt.gsea`. The results are stored under a distinct key (`score_gsea_hallmark`) to avoid colliding with the cell-type GSEA key (`score_gsea`).
+Implementation uses a vendored hallmark GMT parsed into a `source`/`target` net and passed through `decoupler.mt.ulm`. Results are stored as `score_gsea_hallmark` (historical key name; scores come from ULM, not GSEA).
 

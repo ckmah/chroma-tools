@@ -9,353 +9,142 @@
 
 import marimo
 
-__generated_with = "0.23.3"
+__generated_with = "0.23.4"
 app = marimo.App(width="medium")
 
 
 @app.cell
 def _():
+    import importlib, sys
+    for _k in [k for k in sys.modules if k.startswith("chroma_tools")]:
+        del sys.modules[_k]
+
     import marimo as mo
     import matplotlib.pyplot as plt
     import numpy as np
+    from pathlib import Path
 
     import chroma_tools as ch
     from chroma_tools import _constants as Ck
-
-    return Ck, ch, mo, np, plt
-
-
-@app.cell
-def _():
     from chroma_tools._sdata_attrs import chroma_section
+    import spatialdata as sd
 
-    return (chroma_section,)
+
+    return Path, ch, chroma_section, mo, plt
 
 
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(
-        """
-    ## Quickstart: annotate a spatial dataset
+@app.cell
+def _(Path, ch):
+    _data = Path("~/chroma/data/half_brain_100um_3_2026/cell_assigned_gene_v1.csv").expanduser()
+    _voxel_um = (20, 50, 50)
 
-    This notebook runs a compact, end-to-end pipeline and then helps you *interpret* the results:
-
-    - **EVoC hierarchy** as an interactive treemap (zoomable)
-    - **Spatial cluster maps** at selectable EVoC resolutions
-    - **Annotation summaries** (persistence, hallmark scores, spatial shift maps)
-    """
+    sdata = ch.io.read_starmap(_data)
+    ch.pp.voxelize(sdata, voxel_size=_voxel_um)
+    ch.tl.foreground(sdata, percentile=25.0)
+    ch.tl.pca(sdata)
+    ch.tl.evoc(sdata, random_state=0)
+    ch.tl.celltypes(
+        sdata,
+        organism="mouse",
+        tissue_type="brain",
+        gsea_tmin=2,
+        random_state=0,
     )
-
-    mo.md(
-        """
-    ### Pipeline steps (cached)
-
-    Each step is cached independently with `mo.persistent_cache` — marimo skips the block
-    if neither the code nor its upstream variables have changed.
-
-    | Variable | Step |
-    |---|---|
-    | `sdata_raw` | Load from CSV |
-    | `sdata_vox` | Voxelize |
-    | `sdata_fg` | Foreground mask |
-    | `sdata_pca` | PCA embedding |
-    | `sdata_clust` | EVoC clustering |
-    | `sdata_scored` | Cell-type scoring (MSigDB GSEA) |
-    | `sdata_hm` | Hallmark GSEA |
-    | `sdata_patch` | Patch composition + spatial shifts |
-    """
-    )
-
-    mo.md(
-        """
-    **Tip:** if this page looks blank, use marimo’s *Run all cells*.
-    """
-    ).callout(kind="info")
-    return
-
-
-@app.cell
-def _(ch, mo):
-    with mo.persistent_cache("load"):
-        sdata_raw = ch.io.read_starmap("data/cell_assigned_gene_v1.csv")
-    return (sdata_raw,)
-
-
-@app.cell
-def _(ch, mo, sdata_raw):
-    with mo.persistent_cache("voxelize"):
-        sdata_vox = ch.pp.voxelize(sdata_raw, voxel_size=(10, 10, 10))
-    return (sdata_vox,)
-
-
-@app.cell
-def _(ch, mo, sdata_vox):
-    with mo.persistent_cache("foreground"):
-        sdata_fg = ch.tl.foreground(sdata_vox, percentile=25.0)
-    return (sdata_fg,)
-
-
-@app.cell
-def _(ch, mo, sdata_fg):
-    with mo.persistent_cache("pca"):
-        sdata_pca = ch.tl.pca(
-            sdata_fg, n_components=8, log1p=True, l2_normalize=True
-        )
-    return (sdata_pca,)
-
-
-@app.cell
-def _(ch, mo, sdata_pca):
-    with mo.persistent_cache("cluster"):
-        sdata_clust = ch.tl.cluster_embed(sdata_pca, random_state=0)
-    return (sdata_clust,)
-
-
-@app.cell
-def _(ch, mo, sdata_clust):
-    with mo.persistent_cache("score_celltypes"):
-        sdata_scored = ch.tl.score_celltypes(
-            sdata_clust,
-            organism="human",
-            tissue_type="liver",
-            gsea_tmin=2,
-            random_state=0,
-        )
-    return (sdata_scored,)
-
-
-@app.cell
-def _(ch, mo, sdata_scored):
-    with mo.persistent_cache("hallmarks"):
-        sdata_hm = ch.tl.add_hallmarks(
-            sdata_scored, organism="human", gsea_tmin=2, seed=0
-        )
-    return (sdata_hm,)
-
-
-@app.cell
-def _(ch, sdata_hm):
-    sdata_patch = ch.tl.patch_embed(
-        sdata_hm, patch_size_zyx=(4, 4, 4), stride_zyx=(4, 4, 4)
-    )
-    return (sdata_patch,)
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md("""
-    ## Results
-
-    The plots below are ordered from *structure* (hierarchy, spatial layout) to *interpretation*
-    (persistence, functional scores, shift maps).
-    """)
-    return
-
-
-@app.cell
-def _(Ck, sdata_patch):
-    ad = sdata_patch.tables[Ck.T_VOXELS]
-    return (ad,)
-
-
-@app.cell
-def _(hm, hm_names, mo, np):
-    var = np.asarray(hm).var(axis=0)
-    best = int(np.argmax(var)) if var.size else 0
-    hallmark_picker = mo.ui.dropdown(
-        options=hm_names,
-        value=hm_names[best] if hm_names else None,
-        label="Hallmark",
-    )
-    hallmark_picker
-    return (hallmark_picker,)
-
-
-@app.cell
-def _(ad, np):
-    hm_raw = ad.obsm["score_gsea_hallmark"]
-    hm = np.asarray(hm_raw)
-    hm_names = (
-        list(hm_raw.columns)
-        if hasattr(hm_raw, "columns")
-        else [f"HM_{i}" for i in range(hm.shape[1])]
-    )
-    return hm, hm_names
+    ch.tl.progeny(sdata, organism="mouse", gsea_tmin=2)
+    ch.tl.composition(sdata, kernel_size_zyx=(5, 5, 5))
+    ch.tl.comp_grad(sdata)
+    ch.tl.progeny_grad(sdata)
+    return (sdata,)
 
 
 @app.cell
 def _(mo):
     mo.md("""
-    ### EVoC hierarchy
+    ### Matplotlib slices (fixed **Z**)
 
-    Similar to hierarchical clustering, EVoC automatically determines optimal levels of clustering. The treemap shows how cluster are nested; click on a cluster to zoom in to see its members. Click on the breadcrumb to zoom out.
+    Use the **Z slice** slider, pathway dropdown, and cell-type dropdown below.
+    Napari **view** with gradient arrow layers is in the final cell.
     """)
     return
 
 
 @app.cell
-def _(ch, sdata_patch):
-    ch.pl.evoc(sdata_patch)
-    return
+def _(chroma_section, mo, sdata):
+    u = chroma_section(sdata)
+    _nz = int(u["grid_shape_zyx"][0])
+    z_slider = mo.ui.slider(
+        start=0,
+        stop=max(0, _nz - 1),
+        step=1,
+        value=0,
+        label="Z slice",
+        show_value=True,
+    )
+    z_slider
+    return (z_slider,)
+
+
+@app.cell
+def _(mo, sdata):
+    _pathway_names = sdata.tables["voxels"].uns.get("progeny_pathway_names", ["EGFR"])
+    pathway_dropdown = mo.ui.dropdown(_pathway_names, value=_pathway_names[0])
+    pathway_dropdown
+    return (pathway_dropdown,)
 
 
 @app.cell(hide_code=True)
-def _(mo):
-    mo.md("""
-    ### Spatial clusters by EVoC level
-
-    Pick a layer to see its cluster IDs projected into the spatial grid.
-    """)
-    return
+def _(mo, sdata):
+    _celltype_names = sdata.tables["voxels"].uns.get("comp_celltypes", ["cell_type_0"])
+    celltype_dropdown = mo.ui.dropdown(_celltype_names, value=_celltype_names[0])
+    celltype_dropdown
+    return (celltype_dropdown,)
 
 
 @app.cell
-def _(ad, mo, np):
-    layers = [np.asarray(x) for x in ad.uns["evoc_cluster_layers"]]
-    counts = [len([u for u in np.unique(x) if u >= 0]) for x in layers]
-    labels = [f"L{i}  n={counts[i]}" for i in range(len(layers))]
-    layer_picker = mo.ui.dropdown(
-        options=labels, value=labels[0], label="EVoC layer (spatial view)"
+def _(celltype_dropdown, ch, pathway_dropdown, plt, sdata, z_slider):
+    fig, axs = plt.subplots(2, 3, figsize=(18, 9))
+    _z = int(z_slider.value)
+    _pw = str(pathway_dropdown.value)
+    _ct = str(celltype_dropdown.value)
+
+    ch.pl.pca(sdata, z=_z, ax=axs[0, 0])
+    ch.pl.evoc(sdata, z=_z, ax=axs[0, 1])
+    ch.pl.celltypes(sdata, z=_z, ax=axs[0, 2])
+
+    ch.pl.progeny_grad(sdata, z=_z, pathway=_pw, ax=axs[1, 0])
+
+    ch.pl.gradient_quiver(
+        sdata, z=_z,
+        channel=_ct,
+        grad_key="comp_grad",
+        fdr_threshold=0.05,
+        subsample=2,
+        ax=axs[1, 1],
     )
-    return (layer_picker,)
 
-
-@app.cell
-def _(ad, chroma_section, layer_picker, np, plt, sdata_patch):
-    layer_idx = int(str(layer_picker.value).split()[0].lstrip("L"))
-
-    _layers = ad.uns["evoc_cluster_layers"]
-    lab = np.asarray(_layers[layer_idx], dtype=np.int32)
-    iz = ad.obs["iz"].to_numpy()
-    iy = ad.obs["iy"].to_numpy()
-    ix = ad.obs["ix"].to_numpy()
-    nz, ny, nx = (int(x) for x in chroma_section(sdata_patch)["grid_shape_zyx"])
-
-    vol = np.zeros((nz, ny, nx), dtype=np.int32)
-    for t in range(len(lab)):
-        v = int(lab[t])
-        if v >= 0:
-            vol[int(iz[t]), int(iy[t]), int(ix[t])] = v + 1
-
-    p2d = vol.max(axis=0)
-    p2d_masked = np.ma.masked_equal(p2d, 0)
-    vmax = int(p2d.max()) if p2d.size else 1
-    vmax = max(1, vmax)
-
-    fig, ax = plt.subplots(figsize=(6, 5))
-    cmap = plt.get_cmap("tab20").copy()
-    cmap.set_bad(color="black", alpha=0.0)
-    im = ax.imshow(
-        p2d_masked,
-        cmap=cmap,
-        aspect="auto",
-        vmin=1,
-        vmax=vmax,
-        origin="lower",
+    ch.pl.gradient_significance(
+        sdata, z=_z,
+        channel=_pw,
+        grad_key="progeny_grad",
+        fdr_threshold=0.05,
+        ax=axs[1, 2],
     )
-    ax.set_title(f"EVoC layer {layer_idx} (max z projection)")
-    ax.axis("off")
-    fig.colorbar(im, ax=ax, fraction=0.046)
+
     fig.tight_layout()
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(
-        """
-    ### Annotation summaries
-
-    These panels explain *why* a layer is useful and how neighborhoods differ.
-    """
-    ).callout(kind="neutral")
+    fig
     return
 
 
 @app.cell
-def _(ad, np, plt):
-    ps = np.asarray(ad.uns.get("evoc_persistence_scores", np.array([])))
-    _fig, _ax = plt.subplots(figsize=(6, 4))
-    if ps.size:
-        _ax.barh(np.arange(len(ps)), ps, color="C0")
-        _ax.set_xlabel("Persistence score")
-        _ax.set_ylabel("Layer")
-        _ax.invert_yaxis()
-    else:
-        _ax.text(
-            0.5,
-            0.5,
-            "No persistence data",
-            ha="center",
-            va="center",
-            transform=_ax.transAxes,
-        )
-    _ax.set_title("EVoC persistence scores (by layer)")
-    _fig.tight_layout()
+def _(sdata):
+    sdata.write("test.zarr/", overwrite=True)
     return
 
 
 @app.cell
-def _(ad, hallmark_picker, hm, hm_names, np, plt):
-    def scatter2d(adata, vals: np.ndarray) -> np.ndarray:
-        ix = adata.obs["ix"]
-        iy = adata.obs["iy"]
-        ny, nx = int(iy.max()) + 1, int(ix.max()) + 1
-        img = np.full((ny, nx), np.nan)
-        order = np.argsort(vals)
-        img[iy[order], ix[order]] = vals[order]
-        return img
-
-
-    hm_idx = hm_names.index(hallmark_picker.value)
-    hm_img = scatter2d(ad, hm[:, hm_idx])
-    hm_title = (
-        hallmark_picker.value.replace("HALLMARK_", "").replace("_", " ").title()
-    )
-
-    _fig, _ax = plt.subplots(figsize=(6, 5))
-    _im = _ax.imshow(hm_img, cmap="RdBu_r", aspect="auto", origin="lower")
-    _ax.set_title(hm_title)
-    _ax.axis("off")
-    _fig.colorbar(_im, ax=_ax, fraction=0.046)
-    _fig.tight_layout()
-    _fig
-    return
-
-
-@app.cell
-def _(ad, chroma_section, sdata_patch):
-    from chroma_tools.tl.patches import voxel_to_patch_indices
-
-    gshp = tuple(int(x) for x in chroma_section(sdata_patch)["grid_shape_zyx"])
-    fallback_pshape = voxel_to_patch_indices(
-        gshp, patch_size_zyx=(4, 4, 4), stride_zyx=(4, 4, 4)
-    ).patch_grid_shape_zyx
-    pshape = tuple(ad.uns.get("patch_grid_shape_zyx", fallback_pshape))
-    shift_ct = ad.uns["patch_shift_celltype"].reshape(pshape).max(axis=0)
-    shift_pw = ad.uns["patch_shift_pathway"].reshape(pshape).max(axis=0)
-    return shift_ct, shift_pw
-
-
-@app.cell
-def _(plt, shift_ct):
-    _fig, _ax = plt.subplots(figsize=(6, 5))
-    _im = _ax.imshow(shift_ct, cmap="viridis", aspect="auto", origin="lower")
-    _ax.set_title("Shift · cell-type (JSD to neighbors)")
-    _ax.axis("off")
-    _fig.colorbar(_im, ax=_ax, fraction=0.046)
-    _fig
-    return
-
-
-@app.cell
-def _(plt, shift_pw):
-    _fig, _ax = plt.subplots(figsize=(6, 5))
-    _im = _ax.imshow(shift_pw, cmap="plasma", aspect="auto", origin="lower")
-    _ax.set_title("Shift · pathway (Euclidean to neighbors)")
-    _ax.axis("off")
-    _fig.colorbar(_im, ax=_ax, fraction=0.046)
-    _fig
+def _(ch, sdata):
+    viewer = ch.pl.view(sdata, gradient_vectors=True, fdr_threshold=0.05)
+    viewer
     return
 
 

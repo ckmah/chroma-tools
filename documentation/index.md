@@ -35,7 +35,3 @@ uv run zensical build --clean
 - [Quickstart](quickstart.md) — minimal pipeline and one-shot `annotate`.
 - [User Guide](user-guide/index.md) — how `chroma_tools` works, end-user + developer notes.
 - [API](api.md) — module and function reference.
-
-## Legacy notes
-
-Additional design notes and diagrams live under the repository `docs/` directory (not part of this Zensical site).

@@ -7,7 +7,7 @@
 At a high level, `annotate` turns a 3D molecules table into:
 
 - A voxel table (`sdata.tables["voxels"]`) containing per-voxel gene features and per-voxel metadata (grid indices, cluster labels, predicted cell type).
-- Optional enrichment scores stored in `obsm` (cell-type and hallmark GSEA score matrices).
+- Optional enrichment scores stored in `obsm` (cell-type and hallmark ULM score matrices).
 - Patch-level summaries and “shift” metrics stored in `uns`.
 
 ## When to use it
@@ -20,7 +20,7 @@ Use `annotate` when you want a sensible default pipeline with minimal wiring. Us
 - `foreground_percentile`: controls how strict the foreground mask is. Higher keeps fewer (brighter) voxels.
 - `pca_n_components`: dimensionality of the PCA representation used downstream.
 - `patch_size_zyx`, `stride_zyx`: define the patch grid used for patch summaries; stride smaller than patch size yields overlapping patches.
-- `gsea_tmin`: minimum gene-set size for decoupler’s GSEA (`tmin`).
+- `gsea_tmin`: minimum gene-set size for decoupler network pruning (`tmin`).
 - `skip_network_msigdb`: disables real MSigDB-based annotation and uses a tiny placeholder net; intended for fast tests or air-gapped environments.
 
 ## Outputs (where results land)
@@ -30,7 +30,7 @@ Use `annotate` when you want a sensible default pipeline with minimal wiring. Us
 - **Cell type predictions**: `obs["celltype_pred"]` (categorical).
 - **EVoC cluster layers**: `uns["evoc_cluster_layers"]` (multiple resolutions).
 - **Layer selection report**: `uns["evoc_layer_pick_report"]` (how the “best layer” was chosen).
-- **Hallmark scores**: `obsm["score_gsea_hallmark"]` (and sometimes `obsm["padj_gsea_hallmark"]` if provided by decoupler).
+- **Hallmark scores**: `obsm["score_gsea_hallmark"]` (ULM scores; key name is historic) and optionally `obsm["padj_gsea_hallmark"]` from ULM FDR.
 - **Patch summaries**: `uns["patch_composition"]`, `uns["patch_hallmark_mean"]`, `uns["patch_grid_shape_zyx"]`.
 - **Shift metrics**: `uns["patch_shift_celltype"]`, `uns["patch_shift_pathway"]`.
 
@@ -67,12 +67,12 @@ Implementation-wise, `annotate` is a wrapper around:
 - `chroma_tools.tl.foreground`
 - `chroma_tools.tl.pca`
 - `chroma_tools.tl.cluster_embed` (EVoC)
-- MSigDB C8/M8 cell-type net + decoupler GSEA over EVoC layers, followed by layer selection
-- MSigDB hallmark GSEA (optional)
+- MSigDB C8/M8 cell-type net + decoupler ULM over EVoC layers, followed by layer selection
+- MSigDB hallmark ULM (optional)
 - patch summaries (`patch_embed`) and shift metrics (`spatial_shift`)
 
 Two implementation details matter when you are debugging:
 
-- **Layer selection**: cell-type GSEA runs per EVoC layer; the chosen layer is the one that maximizes the mean “top-vs-second” margin (see `best_evoc_layer_by_margin`).
+- **Layer selection**: cell-type ULM runs per EVoC layer; the chosen layer is the one that maximizes the mean “top-vs-second” margin (see `best_evoc_layer_by_margin`).
 - **Skip mode**: `skip_network_msigdb=True` still writes the same keys, but uses a dummy net and fills hallmark scores with a small zero matrix for determinism.
 

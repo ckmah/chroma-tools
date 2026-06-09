@@ -7,18 +7,17 @@ from spatialdata import SpatialData
 from spatialdata.models import Labels3DModel
 
 from chroma_tools import _constants as Ck
-from chroma_tools._copy import maybe_copy_sdata
 from chroma_tools._sdata_attrs import chroma_section, merge_chroma
+from chroma_tools.tl.spatial_outputs import write_evoc_layer_labels
 
 
-def cluster_embed(
+def evoc(
     sdata: SpatialData,
     *,
     key_table: str = Ck.T_VOXELS,
     use_rep: str = "X_pca",
     key_added: str = "evoc",
     key_clusters: str = Ck.E_CLUSTERS,
-    copy: bool = False,
     base_min_cluster_size: int = 50,
     n_neighbors: int = 15,
     min_samples: int = 5,
@@ -28,7 +27,7 @@ def cluster_embed(
     noise_level: float = 0.5,
     n_epochs: int = 50,
     random_state: int | None = None,
-) -> SpatialData:
+) -> None:
     """Cluster voxels in embedding space (EVoC) and project labels onto a 3D label volume.
 
     Fits :class:`evoc.EVoC` on ``obsm[use_rep]`` (typically PCA from :func:`chroma_tools.tl.pca`)
@@ -49,12 +48,9 @@ def cluster_embed(
         ``adata.obs`` column for integer cluster / noise labels.
     key_clusters
         ``labels`` key for the 3D cluster label array (uint32 per voxel).
-    copy
-        If true, copy ``sdata`` first.
-
     Returns
     -------
-    spatialdata.SpatialData
+    None
 
     Raises
     ------
@@ -63,10 +59,9 @@ def cluster_embed(
     ValueError
         If the embedding is not 2D.
     """
-    s = maybe_copy_sdata(sdata, copy=copy)
-    if key_table not in s.tables:
+    if key_table not in sdata.tables:
         raise KeyError("Missing voxels table.")
-    adata = s.tables[key_table]
+    adata = sdata.tables[key_table]
     if use_rep not in adata.obsm:
         raise KeyError(f"Missing adata.obsm['{use_rep}']; run tl.pca first.")
 
@@ -99,9 +94,9 @@ def cluster_embed(
     ps = getattr(clusterer, "persistence_scores_", None)
     if ps is not None:
         adata.uns["evoc_persistence_scores"] = np.asarray(ps, dtype=np.float64)
-    u = chroma_section(s)
+    u = chroma_section(sdata)
     gshp = u.get("grid_shape_zyx")
-    if gshp is None or Ck.E_FOREGROUND not in s.labels:
+    if gshp is None or Ck.E_FOREGROUND not in sdata.labels:
         raise KeyError("Missing grid shape or labels['foreground'].")
     nz, ny, nx = (int(gshp[0]), int(gshp[1]), int(gshp[2]))
     cl = np.zeros((nz, ny, nx), dtype=np.uint32)
@@ -113,10 +108,12 @@ def cluster_embed(
     codes = np.where(lab >= 0, lab + 1, 0).astype(np.uint32, copy=False)
     cl[z, y, x] = codes
     d_r = from_array(cl, chunks=cl.shape)
-    s.labels[key_clusters] = Labels3DModel.parse(  # type: ignore[call-arg]
+    sdata.labels[key_clusters] = Labels3DModel.parse(  # type: ignore[call-arg]
         d_r, dims=("z", "y", "x"), chunks=cl.shape
     )
     n_clusters = int(len(np.unique(labels[labels >= 0])))
     n_noise = int(np.sum(labels < 0))
-    merge_chroma(s, **{**u, "n_evoc_clusters": n_clusters, "n_evoc_noise": n_noise})
-    return s
+    merge_chroma(sdata, **{**u, "n_evoc_clusters": n_clusters, "n_evoc_noise": n_noise})
+    write_evoc_layer_labels(sdata, key_table=key_table)
+
+

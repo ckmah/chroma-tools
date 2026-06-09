@@ -30,7 +30,7 @@ After `foreground`, voxel features live in `sdata.tables["voxels"]` with spatial
 
 ## One-shot annotation pipeline
 
-`ch.tl.annotate` runs voxelize through EVoC, then MSigDB C8/M8 (tissue-filtered) GSEA via decoupler, hallmark GSEA, patch composition and spatial shift metrics:
+`ch.tl.annotate` runs voxelize through EVoC, then MSigDB C8/M8 (tissue-filtered) ULM via decoupler, hallmark ULM, patch composition and spatial shift metrics:
 
 ```python
 sdata = ch.tl.annotate(
@@ -58,4 +58,4 @@ sdata = make_synthetic_starmap(...)
 
 ## Plotting
 
-Use `ch.pl` for quick Matplotlib and napari-oriented visualization of volumes and cluster labels. Plotting of UMAP has been removed; if you compute external embeddings, plot them in your analysis environment.
+Use `ch.pl` for volume widgets and quick inspection.

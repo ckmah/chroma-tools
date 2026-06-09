@@ -14,7 +14,7 @@ This section explains how `chroma_tools` works (in a scikit-learn-style narrativ
 
 ## Annotation and patch-level metrics
 
-- [Cell-type scoring: MSigDB C8/M8 + decoupler GSEA](celltype-gsea.md)
+- [Cell-type scoring: MSigDB C8/M8 + decoupler ULM](celltype-gsea.md)
 - [Hallmark scoring: MSigDB H](hallmarks.md)
 - [Patch summaries: composition + pathway means](patches.md)
 - [Spatial shift metrics: composition and pathway](spatial-shift.md)

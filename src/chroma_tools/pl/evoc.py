@@ -11,6 +11,7 @@ from wigglystuff import Treemap
 
 from chroma_tools import _constants as Ck
 from chroma_tools._sdata_attrs import chroma_section
+from chroma_tools.tl.spatial_outputs import evoc_layer_labels_key
 
 
 def _n_clusters(labels: np.ndarray) -> int:
@@ -19,17 +20,18 @@ def _n_clusters(labels: np.ndarray) -> int:
 
 
 def _infer_max_depth_from_width(n_per_layer: list[int], *, max_width: int) -> int:
+    """Infer the maximum visible depth of the treemap based on
+    the number of clusters per layer given a ``max_width``.
+    """
     if max_width <= 0:
         raise ValueError("max_width must be positive")
-    if not n_per_layer:
-        return 1
     k = len(n_per_layer) - 1
     chosen = k
     for L in range(k, -1, -1):
-        if n_per_layer[L] <= max_width:
+        if n_per_layer[L] > max_width:
             chosen = L
             break
-    return (k - chosen) + 1
+    return k - chosen
 
 
 def _parent_map_mode(child: np.ndarray, parent: np.ndarray) -> dict[int, int]:
@@ -51,7 +53,7 @@ def evoc(
     data: Any,
     *,
     key_table: str = Ck.T_VOXELS,
-    max_width: int = 100,
+    max_width: int = 20,
     height: int = 420,
     width: int | str = "100%",
 ) -> Treemap:
@@ -111,18 +113,18 @@ def evoc_layer_maxproj(
     if layer >= len(layers):
         raise ValueError(f"layer {layer} not in 0..{len(layers) - 1}")
 
-    lab = np.asarray(layers[layer], dtype=np.int32)
-    iz = ad.obs["iz"].to_numpy()
-    iy = ad.obs["iy"].to_numpy()
-    ix = ad.obs["ix"].to_numpy()
-    nz, ny, nx = (int(x) for x in chroma_section(sdata)["grid_shape_zyx"])
-
-    vol = np.zeros((nz, ny, nx), dtype=np.int32)
-    for t in range(len(lab)):
-        v = int(lab[t])
-        if v < 0:
-            continue
-        vol[int(iz[t]), int(iy[t]), int(ix[t])] = v + 1
+    lk = evoc_layer_labels_key(layer)
+    if lk not in sdata.labels:
+        raise KeyError(
+            f"Missing labels[{lk!r}] (pre-rasterized EVoC layer). Run tl.evoc / annotate."
+        )
+    vol = np.asarray(getattr(sdata.labels[lk], "data", sdata.labels[lk]))
+    if hasattr(vol, "compute"):
+        vol = vol.compute()
+    if hasattr(vol, "values"):
+        vol = vol.values
+    vol = np.asarray(vol).astype(np.int32, copy=False)
+    nz, ny, nx = (int(vol.shape[0]), int(vol.shape[1]), int(vol.shape[2]))
 
     axm = {"z": 0, "y": 1, "x": 2}[axis]
     p2d = vol.max(axis=axm) if vol.ndim == 3 else vol
@@ -145,7 +147,9 @@ def evoc_layer_maxproj(
         else:
             extent = (y0, y1, z0, z1)
 
-    n_clu = _n_clusters(lab)
+    ids = np.unique(vol)
+    ids = ids[ids > 0]
+    n_clu = int(ids.size)
     fig, a = plt.subplots(figsize=(6, 5))
     cmap = plt.get_cmap("tab20").copy()
     cmap.set_bad(color="black", alpha=0.0)

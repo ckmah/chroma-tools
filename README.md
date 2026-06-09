@@ -1,79 +1,46 @@
 # chroma-tools
 
-3D STARmap-style spatial transcriptomics on [SpatialData](https://github.com/scverse/spatialdata): `io` (read/write), `pp` (preprocess), `tl` (tools), plus `datasets`. Import as `chroma_tools`.
+**chroma-tools** is a Python library for 3D STARmap-style spatial transcriptomics on [SpatialData](https://spatialdata.scverse.org/). It provides I/O for molecule tables and Zarr, voxelization into a gene-by-volume grid, foreground masking, PCA and EVoC clustering, optional MSigDB/decoupler-based cell-type and hallmark scoring, patch-level summaries, and plotting helpers.
 
-## Setup (uv)
+## Quick Start
 
-```powershell
-Set-Location /path/to/chroma-tools
+```python
+import chroma_tools as ch
+
+sdata = ch.io.read_starmap("/path/to/data")
+ch.tl.annotate(sdata, organism)
+```
+
+## Install
+
+From the repository root (requires Python 3.11+):
+
+```bash
+uv sync
+```
+
+For local documentation builds, include the dev group:
+
+```bash
 uv sync --group dev
-# optional: uv sync --group dev --extra napari
 ```
 
-## Quickstart
+## Documentation site
 
-```powershell
-uv run python scripts/run_dataset.py
+This site is built with [Zensical](https://zensical.org/). Preview locally:
+
+```bash
+uv run zensical serve
 ```
 
-This runs the full pipeline on `data/cell_assigned_gene_v1.csv` and writes `outputs/starmap_sample.zarr` and `outputs/diagnostics.png` (rasters are not sidecar-saved for large volumes; see [docs/workflow.md](docs/workflow.md)). For a faster coarser pass, set `CHROMA_COARSE=1` (e.g. `$env:CHROMA_COARSE="1"; uv run python scripts/run_dataset.py` in PowerShell). Full-fine voxels and millions of foreground voxels can take a long time for neighbors, Leiden clustering, and UMAP.
+Then open [http://127.0.0.1:8000](http://127.0.0.1:8000). A static build writes to `site/`:
 
-Below, `ch` stands for `import chroma_tools as ch`. The pipeline runs top to bottom. After `ch.tl.cluster_embed()`, zarr export and external visualization are optional.
-
-```text
-                    ┌─────────────────────────────┐
-                    │ Input                       │
-                    │ STARmap CSV                 │  Molecule table (genes, xyz, optional cell id)
-                    └──────────────┬──────────────┘
-                                   ▼
-                    ┌─────────────────────────────┐
-                    │ Read STARmap                │
-                    │ ch.io.read_starmap()        │  SpatialData points + 3D grid metadata
-                    └──────────────┬──────────────┘
-                                   ▼
-                    ┌─────────────────────────────┐
-                    │ Filter genes                │
-                    │ ch.pp.filter_genes()        │  Remove sparse or unwanted genes from points
-                    └──────────────┬──────────────┘
-                                   ▼
-                    ┌─────────────────────────────┐
-                    │ Voxelize                    │
-                    │ ch.pp.voxelize()            │  Bin transcripts into 3D gene count rasters
-                    └──────────────┬──────────────┘
-                                   ▼
-                    ┌─────────────────────────────┐
-                    │ Gaussian KDE                │
-                    │ ch.tl.kde()                 │  Smooth counts with separable Gaussian KDE
-                    └──────────────┬──────────────┘
-                                   ▼
-                    ┌─────────────────────────────┐
-                    │ Foreground mask             │
-                    │ ch.tl.foreground()          │  Threshold KDE into tissue mask + voxel table
-                    └──────────────┬──────────────┘
-                                   ▼
-                    ┌─────────────────────────────┐
-                    │ PCA                         │
-                    │ ch.tl.pca()                 │  PCA on foreground voxel gene matrix
-                    └──────────────┬──────────────┘
-                                   ▼
-                    ┌─────────────────────────────┐
-                    │ EVoC clustering             │
-                    │ ch.tl.cluster_embed()       │  Multi-resolution clusters + 3D cluster labels
-                    └──────────────┬──────────────┘
-                                   │
-                         ╭─────────┴─────────╮
-                         ▼                   ▼
-              ┌────────────────────┐ ┌────────────────────┐
-              │ Write Zarr         │ │ Visualize          │  Persist zarr + tables (+ optional npz)
-              │ ch.io.write_zarr() │ │ your tooling       │  e.g. napari / matplotlib / scanpy
-              └────────────────────┘ └────────────────────┘
+```bash
+uv run zensical build --clean
 ```
 
-## Docs
+## Where to read next
 
-- [docs/workflow.md](docs/workflow.md) -- parameters, zarr, commands
-- [docs/concept.md](docs/concept.md) -- design and tradeoffs
-
-## License
-
-MIT
+- [Quickstart](quickstart.md) — minimal pipeline and one-shot `annotate`.
+- [User Guide](user-guide/index.md) — how `chroma_tools` works, end-user + developer notes.
+- [API](api.md) — module and function reference.
